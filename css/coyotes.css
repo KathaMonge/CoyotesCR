@@ -1,0 +1,506 @@
+@layer tokens, glass, particles, layout, motion, components, utilities;
+
+@layer tokens {
+  :root {
+    --vitra-timeline-line: color-mix(in oklch, var(--vitra-color-accent) 25%, transparent);
+    --vitra-glow-cyan: 0 0 40px oklch(0.85 0.15 180 / 0.3);
+    --vitra-glow-emerald: 0 0 40px oklch(0.8 0.2 155 / 0.3);
+    --vitra-glow-orange: 0 0 40px oklch(0.8 0.2 45 / 0.25);
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@layer components {
+  .hero-full {
+    min-height: 100vh;
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .hero-full .vitra-container {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+  }
+
+  .hero-badge-group {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero-title {
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    line-height: 1.05;
+    margin-bottom: 0.5rem;
+  }
+  .hero-subtitle {
+    font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+    color: var(--vitra-color-text-secondary);
+    margin-bottom: 2rem;
+    max-width: 680px;
+  }
+  .hero-cta-group {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 3.5rem;
+  }
+  .section-header h2 {
+    font-size: clamp(1.75rem, 4vw, 2.75rem);
+    margin-bottom: 0.75rem;
+  }
+  .section-header p {
+    font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+    max-width: 640px;
+    margin: 0 auto;
+    color: var(--vitra-color-text-secondary);
+  }
+
+  .eco-card {
+    padding: 2rem;
+    border-radius: var(--vitra-radius-lg, 16px);
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .eco-card-icon {
+    font-size: 2rem;
+    line-height: 1;
+  }
+  .eco-card h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+  }
+  .eco-card p, .eco-card li {
+    font-size: 0.95rem;
+    line-height: 1.6;
+    color: var(--vitra-color-text-secondary);
+  }
+  .eco-card ul {
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .eco-card ul li::marker {
+    color: var(--vitra-color-accent);
+  }
+
+  .table-container {
+    container-type: inline-size;
+    container-name: morph-table;
+  }
+  .morph-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .morph-table thead th {
+    background: color-mix(in oklch, var(--vitra-color-accent) 15%, var(--vitra-color-surface));
+    color: var(--vitra-color-text-primary);
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 1rem 1.25rem;
+    text-align: left;
+    border-bottom: 1px solid color-mix(in oklch, var(--vitra-color-accent) 20%, transparent);
+  }
+  .morph-table tbody td {
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid color-mix(in oklch, var(--vitra-color-accent) 10%, transparent);
+    font-size: 0.9rem;
+    color: var(--vitra-color-text-secondary);
+    vertical-align: top;
+  }
+  .morph-table tbody tr:last-child td {
+    border-bottom: none;
+  }
+  .morph-table tbody tr:hover td {
+    background: color-mix(in oklch, var(--vitra-color-accent) 5%, transparent);
+  }
+
+  @container morph-table (max-width: 540px) {
+    .morph-table thead { display: none; }
+    .morph-table tbody tr {
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: var(--vitra-color-surface);
+      border-radius: 12px;
+      border: 1px solid color-mix(in oklch, var(--vitra-color-accent) 12%, transparent);
+    }
+    .morph-table tbody tr td {
+      display: flex;
+      padding: 0.4rem 0;
+      border: none;
+      gap: 0.5rem;
+    }
+    .morph-table tbody td::before {
+      content: attr(data-label);
+      font-weight: 600;
+      color: var(--vitra-color-accent);
+      min-width: 110px;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+  }
+
+  /* ============================================================
+     TIMELINE — Alternating split layout
+     ============================================================ */
+  .timeline-section {
+    position: relative;
+  }
+
+  /* Center vertical line with draw gradient */
+  .timeline-section::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(
+      to bottom,
+      transparent 5%,
+      var(--vitra-timeline-line) 12%,
+      var(--vitra-timeline-line) 85%,
+      transparent 95%
+    );
+    transform: translateX(-50%);
+    z-index: 0;
+  }
+
+  .timeline-node {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 3rem;
+    margin-bottom: 4rem;
+    position: relative;
+    z-index: 1;
+  }
+
+  .timeline-node:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Alternating sides */
+  .timeline-node:nth-child(odd) .timeline-content {
+    grid-column: 2;
+  }
+
+  .timeline-node:nth-child(even) .timeline-content {
+    grid-column: 1;
+  }
+
+  /* Dot on the center line */
+  .timeline-dot {
+    position: absolute;
+    left: 50%;
+    top: 1.5rem;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--vitra-color-accent);
+    border: 3px solid var(--vitra-color-bg);
+    transform: translateX(-50%);
+    box-shadow: 0 0 24px color-mix(in oklch, var(--vitra-color-accent) 50%, transparent);
+    z-index: 2;
+    transition: box-shadow 0.4s ease;
+  }
+
+  .timeline-node:hover .timeline-dot {
+    box-shadow: 0 0 40px color-mix(in oklch, var(--vitra-color-accent) 70%, transparent);
+  }
+
+  /* Year label embedded in content card */
+  .timeline-year {
+    display: inline-block;
+    padding: 0.35rem 0.85rem;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 0.85rem;
+    letter-spacing: 0.03em;
+    background: var(--vitra-color-accent);
+    color: var(--vitra-color-text-inverse);
+    margin-bottom: 0.75rem;
+  }
+
+  .timeline-content {
+    padding: 1.5rem;
+    border-radius: 12px;
+  }
+
+  .timeline-content h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+  }
+
+  .timeline-content p {
+    font-size: 0.9rem;
+    color: var(--vitra-color-text-secondary);
+    line-height: 1.6;
+  }
+
+  .timeline-content .key-points {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    margin-top: 0.75rem;
+    padding-left: 1.25rem;
+  }
+
+  .timeline-content .key-points li {
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: var(--vitra-color-text-secondary);
+  }
+
+  .timeline-content .key-points li::marker {
+    color: var(--vitra-color-accent);
+  }
+
+  /* Mobile: single column */
+  @container timeline-container (max-width: 700px) {
+    .timeline-section::before {
+      left: 24px;
+    }
+
+    .timeline-node {
+      grid-template-columns: 48px 1fr;
+      gap: 0 1rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .timeline-node:nth-child(odd) .timeline-content,
+    .timeline-node:nth-child(even) .timeline-content {
+      grid-column: 2;
+    }
+
+    .timeline-dot {
+      left: 24px;
+      top: 1rem;
+      width: 14px;
+      height: 14px;
+    }
+  }
+
+  .trophic-matrix {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+  }
+  .trophic-row {
+    container-type: inline-size;
+    container-name: trophic;
+  }
+  .trophic-grid {
+    display: grid;
+    gap: 1rem;
+  }
+  @container trophic (min-width: 480px) {
+    .trophic-grid {
+      grid-template-columns: 1fr 1.5fr 1.5fr 1fr;
+    }
+  }
+  .trophic-cell {
+    padding: 1rem 1.25rem;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .trophic-cell strong {
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--vitra-color-accent);
+    display: block;
+    margin-bottom: 0.15rem;
+  }
+
+  .glass-blockquote {
+    padding: 1.75rem 2rem;
+    border-radius: 16px;
+    border-left: 4px solid var(--vitra-color-accent);
+    background: color-mix(in oklch, var(--vitra-color-accent) 6%, var(--vitra-color-surface));
+    backdrop-filter: blur(12px);
+    font-style: italic;
+    line-height: 1.7;
+    color: var(--vitra-color-text-secondary);
+    position: relative;
+  }
+  .glass-blockquote::before {
+    content: '\201C';
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--vitra-color-accent);
+    opacity: 0.3;
+    position: absolute;
+    top: 0.5rem;
+    left: 0.75rem;
+    font-family: serif;
+  }
+
+  .comparison-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+  .comparison-panel {
+    padding: 2rem;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  .comparison-panel h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .comparison-panel p, .comparison-panel li {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--vitra-color-text-secondary);
+  }
+  .comparison-panel ul {
+    padding-left: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+  }
+  .comparison-panel ul li::marker {
+    color: var(--vitra-color-accent);
+  }
+
+  @container comparison (max-width: 640px) {
+    .comparison-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .urban-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 0;
+    list-style: none;
+  }
+  .urban-flow li {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    background: color-mix(in oklch, var(--vitra-color-accent) 4%, transparent);
+    font-size: 0.9rem;
+    color: var(--vitra-color-text-secondary);
+  }
+  .urban-flow li .arrow {
+    color: var(--vitra-color-accent);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .social-structure {
+    display: flex;
+    justify-content: center;
+    padding: 1.5rem 0;
+  }
+  .social-tree {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.9rem;
+  }
+  .social-tree .alpha {
+    padding: 0.6rem 1.2rem;
+    border-radius: 8px;
+    background: color-mix(in oklch, var(--vitra-color-accent) 20%, var(--vitra-color-surface));
+    border: 1px solid color-mix(in oklch, var(--vitra-color-accent) 30%, transparent);
+    font-weight: 600;
+  }
+  .social-tree .connector {
+    width: 2px;
+    height: 24px;
+    background: var(--vitra-timeline-line);
+  }
+  .social-tree .cachorros {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background: var(--vitra-color-surface);
+    border: 1px solid color-mix(in oklch, var(--vitra-color-accent) 15%, transparent);
+  }
+  .social-tree .transient {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    background: color-mix(in oklch, oklch(0.7 0.15 45) 10%, var(--vitra-color-surface));
+    border: 1px solid color-mix(in oklch, oklch(0.7 0.15 45) 20%, transparent);
+  }
+
+  .footer-legal {
+    font-size: 0.85rem;
+    color: var(--vitra-color-text-tertiary);
+    line-height: 1.6;
+  }
+  .footer-legal a {
+    color: var(--vitra-color-accent);
+  }
+
+  .custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+  }
+  .custom-scrollbar::-webkit-scrollbar-track {
+    background: var(--vitra-color-bg);
+  }
+  .custom-scrollbar::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--vitra-color-accent) 30%, transparent);
+    border-radius: 3px;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--vitra-color-accent) 40%, transparent);
+    color: var(--vitra-color-text-primary);
+  }
+}
+
+@layer utilities {
+  .gap-1 { gap: 0.5rem; }
+  .gap-2 { gap: 1rem; }
+  .gap-3 { gap: 1.5rem; }
+  .flex-col { flex-direction: column; }
+  .items-center { align-items: center; }
+  .text-center { text-align: center; }
+  .w-full { width: 100%; }
+  .position-relative { position: relative; }
+  .z-1 { z-index: 1; }
+  .overflow-hidden { overflow: hidden; }
+  .mt-1 { margin-top: 0.5rem; }
+  .mt-2 { margin-top: 1rem; }
+  .mt-3 { margin-top: 1.5rem; }
+  .mb-2 { margin-bottom: 1rem; }
+  .mb-3 { margin-bottom: 1.5rem; }
+  .py-3 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+  .py-4 { padding-top: 2rem; padding-bottom: 2rem; }
+  .op-8 { opacity: 0.8; }
+}

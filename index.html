@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="neon">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coyotes de Costa Rica: Los Guardianes de la Penumbra</title>
+  <meta name="description" content="Exploración interactiva de la ecología, biogeografía y coexistencia del coyote (Canis latrans) en los ecosistemas neotropicales de Costa Rica.">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.6.0/dist/vitra.min.css">
+
+  <style>
+    @layer tokens, glass, particles, layout, motion, components, utilities;
+
+    @layer tokens {
+      :root {
+        --vitra-timeline-line: color-mix(in oklch, var(--vitra-color-accent) 25%, transparent);
+        --vitra-glow-cyan: 0 0 40px oklch(0.85 0.15 180 / 0.3);
+        --vitra-glow-emerald: 0 0 40px oklch(0.8 0.2 155 / 0.3);
+        --vitra-glow-orange: 0 0 40px oklch(0.8 0.2 45 / 0.25);
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+    }
+
+    @layer components {
+      .hero-full {
+        min-height: 100vh;
+        position: relative;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+      }
+      .hero-full .vitra-container {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+      }
+
+      .hero-badge-group {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1.5rem;
+      }
+
+      .hero-title {
+        font-size: clamp(2.5rem, 6vw, 5rem);
+        line-height: 1.05;
+        margin-bottom: 0.5rem;
+      }
+      .hero-subtitle {
+        font-size: clamp(1.1rem, 2.5vw, 1.75rem);
+        color: var(--vitra-color-text-secondary);
+        margin-bottom: 2rem;
+        max-width: 680px;
+      }
+      .hero-cta-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+
+      .section-header {
+        text-align: center;
+        margin-bottom: 3.5rem;
+      }
+      .section-header h2 {
+        font-size: clamp(1.75rem, 4vw, 2.75rem);
+        margin-bottom: 0.75rem;
+      }
+      .section-header p {
+        font-size: clamp(0.95rem, 1.5vw, 1.15rem);
+        max-width: 640px;
+        margin: 0 auto;
+        color: var(--vitra-color-text-secondary);
+      }
+
+      .eco-card {
+        padding: 2rem;
+        border-radius: var(--vitra-radius-lg, 16px);
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .eco-card-icon {
+        font-size: 2rem;
+        line-height: 1;
+      }
+      .eco-card h3 {
+        font-size: 1.25rem;
+        font-weight: 600;
+      }
+      .eco-card p, .eco-card li {
+        font-size: 0.95rem;
+        line-height: 1.6;
+        color: var(--vitra-color-text-secondary);
+      }
+      .eco-card ul {
+        padding-left: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .eco-card ul li::marker {
+        color: var(--vitra-color-accent);
+      }
+
+      .table-container {
+        container-type: inline-size;
+        container-name: morph-table;
+      }
+      .morph-table {
+        width: 100%;
+        border-collapse: separate;
+        border-spacing: 0;
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .morph-table thead th {
+        background: color-mix(in oklch, var(--vitra-color-accent) 15%, var(--vitra-color-surface));
+        color: var(--vitra-color-text-primary);
+        font-weight: 600;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        padding: 1rem 1.25rem;
+        text-align: left;
+        border-bottom: 1px solid color-mix(in oklch, var(--vitra-color-accent) 20%, transparent);
+      }
+      .morph-table tbody td {
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid color-mix(in oklch, var(--vitra-color-accent) 10%, transparent);
+        font-size: 0.9rem;
+        color: var(--vitra-color-text-secondary);
+        vertical-align: top;
+      }
+      .morph-table tbody tr:last-child td {
+        border-bottom: none;
+      }
+      .morph-table tbody tr:hover td {
+        background: color-mix(in oklch, var(--vitra-color-accent) 5%, transparent);
+      }
+
+      @container morph-table (max-width: 540px) {
+        .morph-table thead { display: none; }
+        .morph-table tbody tr {
+          display: flex;
+          flex-direction: column;
+          padding: 1rem;
+          margin-bottom: 1rem;
+          background: var(--vitra-color-surface);
+          border-radius: 12px;
+          border: 1px solid color-mix(in oklch, var(--vitra-color-accent) 12%, transparent);
+        }
+        .morph-table tbody tr td {
+          display: flex;
+          padding: 0.4rem 0;
+          border: none;
+          gap: 0.5rem;
+        }
+        .morph-table tbody td::before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--vitra-color-accent);
+          min-width: 110px;
+          font-size: 0.8rem;
+          text-transform: uppercase;
+          letter-spacing: 0.04em;
+        }
+      }
+
+      .trophic-matrix {
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+      }
+      .trophic-row {
+        container-type: inline-size;
+        container-name: trophic;
+      }
+      .trophic-grid {
+        display: grid;
+        gap: 1rem;
+      }
+      @container trophic (min-width: 480px) {
+        .trophic-grid {
+          grid-template-columns: 1fr 1.5fr 1.5fr 1fr;
+        }
+      }
+      .trophic-cell {
+        padding: 1rem 1.25rem;
+        font-size: 0.88rem;
+        line-height: 1.5;
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      .trophic-cell strong {
+        font-size: 0.78rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--vitra-color-accent);
+        display: block;
+        margin-bottom: 0.15rem;
+      }
+
+      .glass-blockquote {
+        padding: 1.75rem 2rem;
+        border-radius: 16px;
+        border-left: 4px solid var(--vitra-color-accent);
+        background: color-mix(in oklch, var(--vitra-color-accent) 6%, var(--vitra-color-surface));
+        backdrop-filter: blur(12px);
+        font-style: italic;
+        line-height: 1.7;
+        color: var(--vitra-color-text-secondary);
+        position: relative;
+      }
+      .glass-blockquote::before {
+        content: '\201C';
+        font-size: 3rem;
+        line-height: 1;
+        color: var(--vitra-color-accent);
+        opacity: 0.3;
+        position: absolute;
+        top: 0.5rem;
+        left: 0.75rem;
+        font-family: serif;
+      }
+
+      .comparison-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2rem;
+      }
+      .comparison-panel {
+        padding: 2rem;
+        border-radius: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      .comparison-panel h3 {
+        font-size: 1.25rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+      }
+      .comparison-panel p, .comparison-panel li {
+        font-size: 0.92rem;
+        line-height: 1.65;
+        color: var(--vitra-color-text-secondary);
+      }
+      .comparison-panel ul {
+        padding-left: 1.25rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      .comparison-panel ul li::marker {
+        color: var(--vitra-color-accent);
+      }
+
+      @container comparison (max-width: 640px) {
+        .comparison-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      .urban-flow {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0;
+        list-style: none;
+      }
+      .urban-flow li {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.75rem 1rem;
+        border-radius: 8px;
+        background: color-mix(in oklch, var(--vitra-color-accent) 4%, transparent);
+        font-size: 0.9rem;
+        color: var(--vitra-color-text-secondary);
+      }
+      .urban-flow li .arrow {
+        color: var(--vitra-color-accent);
+        font-weight: 700;
+        flex-shrink: 0;
+      }
+
+      .social-structure {
+        display: flex;
+        justify-content: center;
+        padding: 1.5rem 0;
+      }
+      .social-tree {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.9rem;
+      }
+      .social-tree .alpha {
+        padding: 0.6rem 1.2rem;
+        border-radius: 8px;
+        background: color-mix(in oklch, var(--vitra-color-accent) 20%, var(--vitra-color-surface));
+        border: 1px solid color-mix(in oklch, var(--vitra-color-accent) 30%, transparent);
+        font-weight: 600;
+      }
+      .social-tree .connector {
+        width: 2px;
+        height: 24px;
+        background: var(--vitra-timeline-line);
+      }
+      .social-tree .cachorros {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        background: var(--vitra-color-surface);
+        border: 1px solid color-mix(in oklch, var(--vitra-color-accent) 15%, transparent);
+      }
+      .social-tree .transient {
+        padding: 0.5rem 1rem;
+        border-radius: 8px;
+        background: color-mix(in oklch, oklch(0.7 0.15 45) 10%, var(--vitra-color-surface));
+        border: 1px solid color-mix(in oklch, oklch(0.7 0.15 45) 20%, transparent);
+      }
+
+      .footer-legal {
+        font-size: 0.85rem;
+        color: var(--vitra-color-text-tertiary);
+        line-height: 1.6;
+      }
+      .footer-legal a {
+        color: var(--vitra-color-accent);
+      }
+
+      .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+      }
+      .custom-scrollbar::-webkit-scrollbar-track {
+        background: var(--vitra-color-bg);
+      }
+      .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: color-mix(in oklch, var(--vitra-color-accent) 30%, transparent);
+        border-radius: 3px;
+      }
+      ::selection {
+        background: color-mix(in oklch, var(--vitra-color-accent) 40%, transparent);
+        color: var(--vitra-color-text-primary);
+      }
+    }
+
+    @layer utilities {
+      .gap-1 { gap: 0.5rem; }
+      .gap-2 { gap: 1rem; }
+      .gap-3 { gap: 1.5rem; }
+      .flex-col { flex-direction: column; }
+      .items-center { align-items: center; }
+      .text-center { text-align: center; }
+      .w-full { width: 100%; }
+      .position-relative { position: relative; }
+      .z-1 { z-index: 1; }
+      .overflow-hidden { overflow: hidden; }
+      .mt-1 { margin-top: 0.5rem; }
+      .mt-2 { margin-top: 1rem; }
+      .mt-3 { margin-top: 1.5rem; }
+      .mb-2 { margin-bottom: 1rem; }
+      .mb-3 { margin-bottom: 1.5rem; }
+      .py-3 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
+      .py-4 { padding-top: 2rem; padding-bottom: 2rem; }
+      .op-8 { opacity: 0.8; }
+    }
+  </style>
+</head>
+<body class="custom-scrollbar">
+
+  <a href="#taxonomia" class="vitra-sr-only" style="position: fixed; top: 0; left: 0; z-index: 10000; background: var(--vitra-color-accent); color: var(--vitra-color-text-inverse); padding: 0.75rem 1.5rem; text-decoration: none; transform: translateY(-100%); transition: transform 0.2s;" onfocus="this.style.transform='translateY(0)'" onblur="this.style.transform='translateY(-100%)'">
+    Saltar al contenido principal
+  </a>
+
+  <div id="vitra-theme-announcer" class="vitra-sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- ============================================================
+       HERO — "El Aullido de la Noche"
+       ============================================================ -->
+  <section id="hero" class="hero-full">
+    <div class="vitra-gradient-bg" aria-hidden="true"></div>
+    <div class="vitra-noise-overlay" aria-hidden="true"></div>
+    <div class="vitra-glow-orb vitra-glow-orb-1" aria-hidden="true" style="--vitra-glow-color: oklch(0.85 0.15 180);"></div>
+    <div class="vitra-glow-orb vitra-glow-orb-2" aria-hidden="true" style="--vitra-glow-color: oklch(0.8 0.2 155);"></div>
+
+    <div class="vitra-container vitra-page-enter">
+      <div class="hero-badge-group vitra-reveal">
+        <span class="vitra-badge vitra-badge-glass vitra-badge-sm" style="border-color: oklch(0.8 0.2 155 / 0.3);">Canis latrans dickeyi</span>
+        <span class="vitra-badge vitra-badge-glass vitra-badge-sm">Neotrópico</span>
+        <span class="vitra-badge vitra-badge-glass vitra-badge-sm">Costa Rica</span>
+      </div>
+
+      <h1 class="vitra-gradient-text vitra-text-reveal hero-title">
+        Coyotes de Costa Rica
+      </h1>
+
+      <p class="hero-subtitle vitra-reveal vitra-delay-200">
+        Los Guardianes de la Penumbra
+      </p>
+
+      <p class="vitra-reveal vitra-delay-300" style="font-size: 1rem; color: var(--vitra-color-text-tertiary); max-width: 560px; margin-bottom: 1.5rem;">
+        Una exploración interactiva sobre la ecología, biogeografía y coexistencia del coyote en los ecosistemas neotropicales fragmentados del istmo centroamericano.
+      </p>
+
+      <div class="hero-cta-group vitra-reveal vitra-delay-400">
+        <div class="vitra-border-glow">
+          <a href="#taxonomia" class="vitra-btn vitra-btn-glass vitra-ripple vitra-hover-glow" data-vitra-tooltip="Iniciar expedición científica" data-vitra-tooltip-position="top">
+            Explorar el Estudio
+          </a>
+        </div>
+        <a href="#mitos" class="vitra-btn vitra-btn-ghost vitra-ripple vitra-hover-lift" data-vitra-tooltip="Descubrir datos y desmentir mitos" data-vitra-tooltip-position="top">
+          Mitos vs. Realidad
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECCIÓN I — Taxonomía y Ecomorfología
+       ============================================================ -->
+  <section id="taxonomia" class="vitra-section" style="padding-top: 4rem; padding-bottom: 4rem;">
+    <div class="vitra-container">
+      <div class="section-header">
+        <h2 class="vitra-gradient-text vitra-reveal">Taxonomía y Ecomorfología</h2>
+        <p class="vitra-reveal vitra-delay-100">El coyote costarricense pertenece mayoritariamente a la subespecie <em>Canis latrans dickeyi</em>, un taxón adaptado específicamente a las condiciones climáticas y estructurales del istmo centroamericano.</p>
+      </div>
+
+      <!-- 3D Tilt Cards Grid -->
+      <div class="vitra-grid vitra-grid-3 vitra-grid-md-2 vitra-grid-gap-fluid" style="margin-bottom: 3rem;">
+        <div class="vitra-glass vitra-glass-md vitra-tilt-card vitra-card-hover eco-card vitra-reveal">
+          <div class="eco-card-icon" aria-hidden="true">&#9883;</div>
+          <h3>Gradiente de Bergmann</h3>
+          <p>A diferencia de sus congéneres septentrionales (que alcanzan 15&ndash;20 kg), el coyote neotropical exhibe una clara variación clinal alineada con la Regla de Bergmann.</p>
+          <ul>
+            <li><strong>Masa corporal:</strong> 9&ndash;13 kg en adultos</li>
+            <li><strong>Pelaje:</strong> Corto, ralo y de textura áspera, con baja densidad de subpelaje aislante</li>
+            <li><strong>Eficiencia térmica:</strong> Maximiza la pérdida de calor por radiación y convección en humedad &gt;80%</li>
+          </ul>
+        </div>
+
+        <div class="vitra-glass vitra-glass-md vitra-tilt-card vitra-card-hover eco-card vitra-reveal vitra-delay-100">
+          <div class="eco-card-icon" aria-hidden="true">&#9790;</div>
+          <h3>Configuración Apendicular</h3>
+          <p>Extremidades proporcionalmente más largas y esbeltas en relación con su volumen corporal total.</p>
+          <ul>
+            <li><strong>Locomoción cursorial:</strong> Trote de búsqueda optimizado para terrenos escarpados</li>
+            <li><strong>Eficiencia energética:</strong> Mínimo costo metabólico en vegetación secundaria densa</li>
+            <li><strong>Adaptación:</strong> Morfología que refleja la transición de bosques a paisajes fragmentados</li>
+          </ul>
+        </div>
+
+        <div class="vitra-glass vitra-glass-md vitra-tilt-card vitra-card-hover eco-card vitra-reveal vitra-delay-200">
+          <div class="eco-card-icon" aria-hidden="true">&#9776;</div>
+          <h3>Estado Nutricional vs. Fenotipo</h3>
+          <p>La visibilidad sutil de los arcos costales y procesos óseos pélvicos es un indicador morfológico de optimización termorreguladora, no de desnutrición.</p>
+          <div class="glass-blockquote" style="margin-top: 0.5rem; padding: 1rem 1.25rem; font-size: 0.88rem;">
+            <span class="vitra-sr-only">Nota de campo:</span>
+            La visibilidad sutil de los arcos costales y los procesos óseos de la pelvis en individuos silvestres es un indicador morfológico de un fenotipo optimizado para la termorregulación y la resistencia, no de desnutrición crónica o senescencia.
+          </div>
+        </div>
+      </div>
+
+      <!-- Morphological Table with @container -->
+      <div class="vitra-glass vitra-glass-md vitra-reveal" style="padding: 2rem; border-radius: 16px;">
+        <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span aria-hidden="true">&#9776;</span>
+          Matriz de Adaptación Morfológica
+        </h3>
+        <div class="table-container">
+          <table class="morph-table">
+            <thead>
+              <tr>
+                <th>Rasgo</th>
+                <th>C. l. latrans (Norteamérica)</th>
+                <th>C. l. dickeyi (Costa Rica)</th>
+                <th>Ventaja Adaptativa</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Rasgo">Masa corporal</td>
+                <td data-label="C. l. latrans">15&ndash;20 kg</td>
+                <td data-label="C. l. dickeyi">9&ndash;13 kg</td>
+                <td data-label="Ventaja">Menor requerimiento calórico en ambientes de presas pequeñas</td>
+              </tr>
+              <tr>
+                <td data-label="Rasgo">Densidad de pelaje</td>
+                <td data-label="C. l. latrans">Subpelaje denso y aislante</td>
+                <td data-label="C. l. dickeyi">Pelaje ralo, textura áspera</td>
+                <td data-label="Ventaja">Termorregulación eficiente en clima cálido-húmedo</td>
+              </tr>
+              <tr>
+                <td data-label="Rasgo">Proporción apendicular</td>
+                <td data-label="C. l. latrans">Extremidades robustas</td>
+                <td data-label="C. l. dickeyi">Extremidades largas y esbeltas</td>
+                <td data-label="Ventaja">Locomoción eficiente en terrenos escarpados</td>
+              </tr>
+              <tr>
+                <td data-label="Rasgo">Arcos costales</td>
+                <td data-label="C. l. latrans">Cubiertos por capa de grasa</td>
+                <td data-label="C. l. dickeyi">Sutilmente visibles</td>
+                <td data-label="Ventaja">Fenotipo magro optimizado para resistencia térmica</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECCIÓN II — Historia de la Expansión
+       ============================================================ -->
+  <section id="expansion" class="vitra-section" style="padding-top: 4rem; padding-bottom: 4rem;">
+    <div class="vitra-container" style="container-type: inline-size; container-name: timeline-container;">
+      <div class="section-header">
+        <h2 class="vitra-gradient-text vitra-reveal">Filogeografía y Expansión Cronológica</h2>
+        <p class="vitra-reveal vitra-delay-100">La presencia del coyote en Costa Rica no es una invasión biológica exótica, sino una radiación biogeográfica natural catalizada por transformaciones antropogénicas durante el último siglo.</p>
+      </div>
+
+      <div class="position-relative overflow-hidden vitra-stagger" style="padding: 1rem 0;">
+        <div class="timeline-section">
+          <!-- Node 1: 1950 — Refugio Guanacaste -->
+          <div class="timeline-node vitra-stagger-item vitra-reveal vitra-reveal-up">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content vitra-glass vitra-glass-sm vitra-hover-lift">
+              <span class="timeline-year">1950</span>
+              <h3>El Refugio Pleistocénico de Guanacaste</h3>
+              <p>Las poblaciones estables de <em>Canis latrans</em> se encontraban estrictamente confinadas a la provincia de Guanacaste, en zonas bajas de bosque seco tropical y sabanas naturales.</p>
+              <ul class="key-points">
+                <li>Bioma con baja resistencia estructural a la locomoción</li>
+                <li>Replicaba las condiciones de aridez moderada del corredor mesoamericano</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Node 2: 1980 — Cambio de Matriz -->
+          <div class="timeline-node vitra-stagger-item vitra-reveal vitra-reveal-up">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content vitra-glass vitra-glass-sm vitra-hover-lift">
+              <span class="timeline-year">1980</span>
+              <h3>El Cambio de Matriz de Paisaje</h3>
+              <p>La conversión masiva de bosque húmedo y lluvioso en pastizales para ganadería extensiva eliminó la barrera ecológica que impedía el avance del coyote.</p>
+              <ul class="key-points">
+                <li>Deforestación y fragmentación entre 1950 y 1980</li>
+                <li>El territorio se transformó en "parches abiertos" interconectados</li>
+                <li>Fungieron como un corredor ecológico artificial hacia el sur</li>
+              </ul>
+            </div>
+          </div>
+
+          <!-- Node 3: Hoy — Radiación Actual -->
+          <div class="timeline-node vitra-stagger-item vitra-reveal vitra-reveal-up">
+            <div class="timeline-dot" aria-hidden="true"></div>
+            <div class="timeline-content vitra-glass vitra-glass-sm vitra-hover-lift">
+              <span class="timeline-year">Hoy</span>
+              <h3>Radiación Actual y Frente de Onda del Sur</h3>
+              <p>Las poblaciones de coyotes han colonizado el Pacífico Sur y penetrado en territorio panameño. Costa Rica y el occidente de Panamá representan la frontera ecológica austral de la especie.</p>
+              <ul class="key-points">
+                <li>El Tapón del Darién actúa como última barrera biogeográfica hacia Sudamérica</li>
+              </ul>
+              <div style="display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.75rem;">
+                <span class="vitra-badge vitra-badge-sm vitra-badge-info">Pacífico Sur</span>
+                <span class="vitra-badge vitra-badge-sm vitra-badge-warning">GAM</span>
+                <span class="vitra-badge vitra-badge-sm vitra-badge-success">Frontera Austral</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECCIÓN III — Ecología Trófica
+       ============================================================ -->
+  <section id="trofica" class="vitra-section" style="padding-top: 4rem; padding-bottom: 4rem;">
+    <div class="vitra-container">
+      <div class="section-header">
+        <h2 class="vitra-gradient-text vitra-reveal">Ecología Trófica y Plasticidad de Nicho</h2>
+        <p class="vitra-reveal vitra-delay-100">El éxito adaptativo de <em>Canis latrans</em> radica en su extrema plasticidad trófica, operando como mesodepredador y depredador tope según el piso altitudinal.</p>
+      </div>
+
+      <!-- Trophic Matrix -->
+      <div class="vitra-glass vitra-glass-md vitra-reveal" style="padding: 2rem; border-radius: 16px; margin-bottom: 2.5rem;">
+        <h3 style="font-size: 1.1rem; font-weight: 600; margin-bottom: 1.25rem;">Matriz de Espectro Dietético por Ecosistema</h3>
+
+        <!-- Header row (desktop) -->
+        <div class="trophic-row" style="margin-bottom: 0.75rem;">
+          <div class="trophic-grid" style="display: none;">
+            <div class="trophic-cell" style="font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--vitra-color-accent);">Piso Altitudinal</div>
+            <div class="trophic-cell" style="font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--vitra-color-accent);">Hábitat</div>
+            <div class="trophic-cell" style="font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--vitra-color-accent);">Presas Primarias</div>
+            <div class="trophic-cell" style="font-weight: 600; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--vitra-color-accent);">Componente Vegetal</div>
+          </div>
+        </div>
+
+        <!-- Zonas Altas -->
+        <div class="trophic-row vitra-glass vitra-glass-subtle" style="border-radius: 10px; margin-bottom: 0.75rem;">
+          <div class="trophic-grid">
+            <div class="trophic-cell"><strong>Piso Altitudinal</strong>Zonas Altas (Páramo)</div>
+            <div class="trophic-cell"><strong>Hábitat</strong>Chirripó, Macizo del Irazú-Turrialba<br><span style="font-size:0.8rem; opacity:0.7;">2,500&ndash;3,820 m s. n. m.</span></div>
+            <div class="trophic-cell"><strong>Presas Primarias</strong>Conejo de monte (<em>Sylvilagus dicei</em>), roedores cricétidos de altura</div>
+            <div class="trophic-cell"><strong>Componente Vegetal</strong>Frutos de ericáceas silvestres (<em>Vaccinium</em> spp.), semillas de páramo</div>
+          </div>
+        </div>
+
+        <!-- Tierras Bajas -->
+        <div class="trophic-row vitra-glass vitra-glass-subtle" style="border-radius: 10px; margin-bottom: 0.75rem;">
+          <div class="trophic-grid">
+            <div class="trophic-cell"><strong>Piso Altitudinal</strong>Tierras Bajas (Bosque Seco)</div>
+            <div class="trophic-cell"><strong>Hábitat</strong>Parque Nacional Santa Rosa, Península de Nicoya</div>
+            <div class="trophic-cell"><strong>Presas Primarias</strong>Iguanas (<em>Iguana iguana</em>), garrobos (<em>Cachryx</em> spp.), aves terrestres, carroña</div>
+            <div class="trophic-cell"><strong>Componente Vegetal</strong>Frutos caídos de jícaro (<em>Crescentia alata</em>), nance (<em>Byrsonima crassifolia</em>)</div>
+          </div>
+        </div>
+
+        <!-- Zonas Antropizadas -->
+        <div class="trophic-row vitra-glass vitra-glass-subtle" style="border-radius: 10px;">
+          <div class="trophic-grid">
+            <div class="trophic-cell"><strong>Piso Altitudinal</strong>Zonas Antropizadas</div>
+            <div class="trophic-cell"><strong>Hábitat</strong>Bordes periurbanos del GAM, Cartago, Heredia</div>
+            <div class="trophic-cell"><strong>Presas Primarias</strong>Roedores comensales (<em>Rattus norvegicus</em>), aves de corral, desechos orgánicos</div>
+            <div class="trophic-cell"><strong>Componente Vegetal</strong>Frutos cultivados (café, guayaba, papaya), desperdicios domésticos</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ecosystem Services -->
+      <div class="vitra-grid vitra-grid-2 vitra-grid-md-2 vitra-grid-gap-4">
+        <div class="vitra-glass vitra-glass-md eco-card vitra-reveal" style="border-left: 4px solid oklch(0.8 0.2 155 / 0.5); border-radius: 12px;">
+          <h3 style="display: flex; align-items: center; gap: 0.5rem;">
+            <span aria-hidden="true">&#9733;</span>
+            Regulación de Cascadas Tróficas
+          </h3>
+          <p>Al controlar las densidades de roedores agrícolas (<em>Sigmodon hispidus</em>), el coyote mitiga la destrucción de cultivos y reduce los reservorios de zoonosis vectoriales en zonas rurales.</p>
+          <span class="vitra-badge vitra-badge-sm vitra-badge-success">Servicio Ecosistémico</span>
+        </div>
+
+        <div class="vitra-glass vitra-glass-md eco-card vitra-reveal vitra-delay-100" style="border-left: 4px solid oklch(0.85 0.15 180 / 0.5); border-radius: 12px;">
+          <h3 style="display: flex; align-items: center; gap: 0.5rem;">
+            <span aria-hidden="true">&#9733;</span>
+            Endozoocoria Eficiente
+          </h3>
+          <p>A diferencia de otros carnívoros, el tracto digestivo del coyote no daña la viabilidad de las semillas duras (como el jícaro). Al defecar en áreas abiertas, actúa como agente activo de restauración forestal pasiva.</p>
+          <span class="vitra-badge vitra-badge-sm vitra-badge-info">Restauración Forestal</span>
+        </div>
+      </div>
+
+      <!-- Field Note Blockquote (OKLCH tinted glass) -->
+      <div class="glass-blockquote vitra-reveal" style="margin-top: 2.5rem;" aria-label="Nota de campo sobre servicios ecosistémicos">
+        <p>El coyote no es una plaga que deba extinguirse del paisaje costarricense. Es un regulador ecológico clave que, al controlar roedores y dispersar semillas, contribuye activamente a la salud de los ecosistemas fragmentados del país.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECCIÓN IV — Dinámica Social
+       ============================================================ -->
+  <section id="social" class="vitra-section" style="padding-top: 4rem; padding-bottom: 4rem;">
+    <div class="vitra-container">
+      <div class="section-header">
+        <h2 class="vitra-gradient-text vitra-reveal">Ecología Espacial y Estructura Social</h2>
+        <p class="vitra-reveal vitra-delay-100">La organización social de los coyotes en el neotrópico muestra modificaciones conductuales para optimizar la explotación de paisajes fragmentados.</p>
+      </div>
+
+      <div class="vitra-grid vitra-grid-2 vitra-grid-md-2 vitra-grid-gap-4">
+        <!-- Social Structure -->
+        <div class="vitra-glass vitra-glass-md eco-card vitra-reveal" style="border-radius: 12px;">
+          <h3>Dinámica de Grupos y Territorialidad</h3>
+          <ul>
+            <li><strong>Unidades Reproductivas:</strong> Parejas alfa monógamas con filopatría temporal de los cachorros del año. La formación de jaurías complejas es extremadamente inusual en Costa Rica.</li>
+            <li><strong>Los "Flotadores" o Transeúntes:</strong> Subadultos expulsados adoptan una estrategia nómada. Son los principales colonizadores de entornos urbanos del GAM.</li>
+            <li><strong>Comunicación Biosemiótica:</strong> El repertorio vocal (aullidos modulares, ladridos de frecuencia variable) tiene función espacial, minimizando el combate físico directo.</li>
+          </ul>
+        </div>
+
+        <!-- Social Structure Diagram -->
+        <div class="vitra-glass vitra-glass-md eco-card vitra-reveal vitra-delay-100" style="border-radius: 12px;">
+          <h3>Estructura Social</h3>
+          <div class="social-structure" role="img" aria-label="Diagrama de la estructura social del coyote: Pareja Alfa, Cachorros, Individuos Transeúntes">
+            <div class="social-tree">
+              <div class="alpha">&#9733; Pareja Alfa</div>
+              <span style="font-size: 0.78rem; color: var(--vitra-color-text-tertiary);">Monogamia obligada / Control territorial</span>
+              <div class="connector" aria-hidden="true"></div>
+              <div class="cachorros">&#9679; Cachorros</div>
+              <span style="font-size: 0.78rem; color: var(--vitra-color-text-tertiary);">Filopatría temporal (&lt; 1 año)</span>
+              <div class="connector" aria-hidden="true"></div>
+              <div class="transient">&#9654; Individuos Transeúntes</div>
+              <span style="font-size: 0.78rem; color: var(--vitra-color-text-tertiary);">Flotadores / Dispersión urbana (Alto riesgo)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Communication blockquote -->
+      <div class="glass-blockquote vitra-reveal" style="margin-top: 2.5rem;" aria-label="Nota de campo sobre comunicación biosemiótica">
+        <p>El repertorio vocal del coyote &mdash; aullidos modulares, ladridos de frecuencia variable &mdash; tiene una función principalmente espacial. El retraso o la respuesta de grupos vecinos permite calcular la densidad del entorno, minimizando el combate físico directo y optimizando el gasto energético defensivo.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       SECCIÓN V-VI — Mitología vs. Realidad
+       ============================================================ -->
+  <section id="mitos" class="vitra-section" style="padding-top: 4rem; padding-bottom: 4rem;">
+    <div class="vitra-container" style="container-type: inline-size; container-name: comparison;">
+      <div class="section-header">
+        <h2 class="vitra-gradient-text vitra-reveal">Mitología vs. Realidad</h2>
+        <p class="vitra-reveal vitra-delay-100">Separamos la evidencia científica de la desinformación sobre el coyote en Costa Rica.</p>
+      </div>
+
+      <div class="comparison-grid">
+        <!-- Myth Panel -->
+        <div class="vitra-glass vitra-glass-md vitra-reveal" style="padding: 0; border-radius: 16px; overflow: hidden;">
+          <div class="vitra-gradient-rotate vitra-gradient-rotate-slow">
+            <div class="comparison-panel" style="border-radius: 16px; background: color-mix(in oklch, oklch(0.7 0.2 25) 8%, var(--vitra-color-bg));">
+              <h3><span class="vitra-badge vitra-badge-error vitra-badge-sm" style="background: oklch(0.6 0.2 25);">Falso</span> El mito de los "Coyodogs"</h3>
+              <p>Aunque <em>Canis latrans</em> y <em>Canis lupus familiaris</em> son filogenéticamente interfértiles, la tasa de hibridación en la vida silvestre costarricense es estadísticamente insignificante.</p>
+              <ul>
+                <li><strong>Asincronía Reproductiva:</strong> Los coyotes poseen un único ciclo estral anual regulado por el fotoperiodo; los perros domésticos presentan ciclos poliestrales.</li>
+                <li><strong>Barreras Etológicas:</strong> Existe marcada agresividad intraespecífica. Los coyotes ven a los perros como presas potenciales o competidores territoriales, lo que desencadena ataques, no cortejo.</li>
+              </ul>
+              <span class="vitra-badge vitra-badge-sm vitra-badge-glass">Integridad Genética</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Reality Panel -->
+        <div class="vitra-glass vitra-glass-md vitra-reveal vitra-delay-100" style="padding: 0; border-radius: 16px; overflow: hidden;">
+          <div class="vitra-gradient-rotate vitra-gradient-rotate-slow">
+            <div class="comparison-panel" style="border-radius: 16px; background: color-mix(in oklch, oklch(0.8 0.2 155) 8%, var(--vitra-color-bg));">
+              <h3><span class="vitra-badge vitra-badge-success vitra-badge-sm" style="background: oklch(0.6 0.2 155);">Realidad</span> Vectores epidemiológicos reales</h3>
+              <p>El monitoreo con cámaras trampa y análisis veterinarios de campo han identificado interacciones reales de transmisión de patógenos:</p>
+              <ul>
+                <li>Sarna sarcóptica (<em>Sarcoptes scabiei</em>)</li>
+                <li>Virus del distemper canino (Moquillo)</li>
+                <li>Parvovirus canino</li>
+              </ul>
+              <p style="margin-top: 0.5rem;">Estos patógenos representan un riesgo compartido entre fauna silvestre y doméstica, no un problema de hibridación genética.</p>
+              <span class="vitra-badge vitra-badge-sm vitra-badge-glass">Epidemiología Transespecie</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Urban Interface Section -->
+      <div class="vitra-glass vitra-glass-md vitra-reveal" style="margin-top: 2.5rem; padding: 2rem; border-radius: 16px;">
+        <h3 style="font-size: 1.15rem; font-weight: 600; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+          <span aria-hidden="true">&#9733;</span>
+          Interfaz Urbano-Silvestre y Gobernanza
+        </h3>
+        <p style="font-size: 0.92rem; color: var(--vitra-color-text-secondary); margin-bottom: 1.25rem; line-height: 1.6;">
+          El incremento de reportes en Escazú, Santa Ana, Coronado y San Ramón responde a la superposición de la huella urbana sobre los corredores biológicos riparianos.
+        </p>
+
+        <div class="vitra-grid vitra-grid-2 vitra-grid-md-2 vitra-grid-gap-3">
+          <div class="vitra-glass vitra-glass-subtle" style="padding: 1.25rem; border-radius: 12px;">
+            <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem;">Condicionamiento Operante por Habituación</h4>
+            <ul class="urban-flow">
+              <li><span class="arrow" aria-hidden="true">&#9654;</span> Estímulo: Presencia Humana</li>
+              <li><span class="arrow" aria-hidden="true">&#9660;</span> Aversión Natural / Huida <span style="font-size:0.8rem; opacity:0.6;">(Estado Silvestre)</span></li>
+              <li><span class="arrow" aria-hidden="true">&#9660;</span> Aporte de Alimento / Basura</li>
+              <li><span class="arrow" aria-hidden="true">&#9654;</span> Asociación de Recompensa</li>
+              <li><span class="arrow" aria-hidden="true">&#9660;</span> Pérdida de Miedo / Audacia</li>
+            </ul>
+          </div>
+          <div class="vitra-glass vitra-glass-subtle" style="padding: 1.25rem; border-radius: 12px;">
+            <h4 style="font-size: 0.95rem; font-weight: 600; margin-bottom: 0.75rem;">Estrategias de Mitigación No Letal</h4>
+            <ul>
+              <li>Exclusión física (cercas perimetrales)</li>
+              <li>Iluminación disuasoria</li>
+              <li>Eliminación estricta de atrayentes alimenticios</li>
+              <li>Manejo adecuado de desechos</li>
+              <li>No dejar comida para mascotas en exteriores</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+       FOOTER — Gobernanza y Protección Legal
+       ============================================================ -->
+  <footer id="gobernanza" class="vitra-footer" style="padding-top: 3rem; padding-bottom: 3rem;">
+    <div class="vitra-container">
+      <div class="vitra-grid vitra-grid-2 vitra-grid-md-2 vitra-grid-gap-4">
+        <div class="vitra-glass vitra-glass-md vitra-reveal" style="padding: 1.75rem; border-radius: 12px;">
+          <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 1rem;">Marco Normativo</h3>
+          <p class="footer-legal">
+            En la República de Costa Rica, la fauna silvestre es de dominio público y su gestión está regulada por la <strong>Ley de Conservación de la Vida Silvestre N&deg; 7317</strong>.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1rem 0;">
+            <span class="vitra-badge vitra-badge-sm vitra-badge-info">Protección Legal</span>
+            <span class="vitra-badge vitra-badge-sm vitra-badge-glass">SINAC</span>
+            <span class="vitra-badge vitra-badge-sm vitra-badge-glass">No Intervención</span>
+          </div>
+          <ul class="footer-legal" style="padding-left: 1.25rem; display: flex; flex-direction: column; gap: 0.4rem;">
+            <li><strong>Estatus de Protección:</strong> Se prohíbe la caza extractiva, captura, translocación o mantenimiento en cautiverio de <em>Canis latrans</em>.</li>
+            <li><strong>Directriz de No Intervención:</strong> El SINAC estipula que la presencia de un coyote en zonas suburbanas no es justificación técnica para su captura.</li>
+            <li><strong>Reubicaciones:</strong> Las reubicaciones forzadas conllevan tasas de mortalidad superiores al <strong>70%</strong> debido al estrés por miopatía de captura y agresión territorial.</li>
+          </ul>
+        </div>
+
+        <div class="vitra-glass vitra-glass-md vitra-reveal vitra-delay-100" style="padding: 1.75rem; border-radius: 12px; display: flex; flex-direction: column; justify-content: center;">
+          <h3 style="font-size: 1.05rem; font-weight: 600; margin-bottom: 0.75rem;">Sobre esta Investigación</h3>
+          <p class="footer-legal">
+            Compendio científico basado en dinámica ecológica, biogeografía y coexistencia de <em>Canis latrans</em> en los ecosistemas neotropicales fragmentados de Costa Rica.
+          </p>
+          <p class="footer-legal" style="margin-top: 0.75rem;">
+            Construido con <a href="https://github.com/DesvoSoft/Vitra" target="_blank" rel="noopener noreferrer">Vitra CSS Framework</a> &mdash; Diseño Neon-Organic. 
+            Efectos cinematográficos, glassmorphism y sistema de partículas nativos.
+          </p>
+          <p class="footer-legal" style="margin-top: 0.75rem; font-size: 0.8rem;">
+            &copy; 2026 &mdash; Los Guardianes de la Penumbra
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       VITRA JS ENGINE
+       ============================================================ -->
+  <script src="https://cdn.jsdelivr.net/gh/DesvoSoft/Vitra@v1.6.0/dist/vitra.min.js"></script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+
+      // 1. Theme — force neon with localStorage persistence
+      Vitra.theme.init({ defaultTheme: 'neon', persist: true });
+
+      // 2. Ripple effect on interactive elements
+      Vitra.ripple.init();
+
+      // 3. Tooltip system for data-vitra-tooltip attributes
+      Vitra.tooltip.init();
+
+      // 4. Spotlight magnetic hover effect
+      Vitra.spotlight.init();
+
+      // 5. Particles — bio-luminescent fireflies in the hero
+      // Emerald green fireflies
+      Vitra.particles.spawn(15, {
+        color: 'oklch(0.8 0.2 155)',
+        size: 5,
+        container: '#hero'
+      });
+      // Neon orange accent sparks
+      Vitra.particles.spawn(10, {
+        color: 'oklch(0.8 0.2 45)',
+        size: 4,
+        container: '#hero'
+      });
+
+      // 6. Scroll reveal animations with stagger
+      Vitra.reveal.init({
+        selector: '.vitra-reveal',
+        threshold: 0.12,
+        stagger: 120
+      });
+
+      // 7. Log particle limits for debugging
+      console.log('[Vitra] Particles active:', Vitra.particles.limits().active);
+
+    });
+  </script>
+
+</body>
+</html>
